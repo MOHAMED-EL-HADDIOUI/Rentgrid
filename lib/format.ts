@@ -1,0 +1,2 @@
+export function money(cents: number) { return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" }); }
+export const CATEGORIES = ["Advertising", "Auto and Travel", "Cleaning and Maintenance", "Commissions", "Insurance", "Legal and Other Professional Fees", "Management Fees", "Mortgage Interest Paid to Banks", "Other Interest", "Repairs", "Supplies", "Taxes", "Utilities", "Depreciation", "Other"];

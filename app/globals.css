@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b1220;
+  --fg: #e6ecf5;
+  --accent: #1f6feb;
+}
+body { background: #f8fafc; color: #0f172a; }

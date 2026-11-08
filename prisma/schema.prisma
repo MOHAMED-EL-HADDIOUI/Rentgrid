@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  password     String?
+  role         String   @default("landlord") // landlord | tenant
+  createdAt    DateTime @default(now())
+  properties   Property[]
+  payments     Payment[]
+  expenses     Expense[]
+  maintReqs    MaintenanceRequest[]
+  tenantLeases TenantLease[]
+}
+
+model Property {
+  id          String  @id @default(cuid())
+  name        String
+  address     String
+  owner       User    @relation(fields: [ownerId], references: [id])
+  ownerId     String
+  createdAt   DateTime @default(now())
+  units       Unit[]
+  expenses    Expense[]
+}
+
+model Unit {
+  id         String @id @default(cuid())
+  property   Property @relation(fields: [propertyId], references: [id])
+  propertyId String
+  label      String
+  rent       Int // cents
+  leases     TenantLease[]
+  payments   Payment[]
+}
+
+model TenantLease {
+  id        String   @id @default(cuid())
+  unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    String
+  tenant    User     @relation(fields: [tenantId], references: [id])
+  tenantId  String
+  startDate DateTime
+  dueDay    Int      @default(1)
+  rent      Int
+  graceDays Int      @default(3)
+  lateFee   Int      @default(5000) // cents
+  lateFeeType String @default("flat") // flat | percent
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  chargeExternalId String?
+  kind      String   @default("rent") // rent | late_fee
+  amount    Int
+  status    String   @default("pending") // pending | paid | failed
+  method    String   @default("manual") // manual | stripe_ach | stripe_card
+  paidAt    DateTime?
+  recordedBy String?
+  tenant    User     @relation(fields: [tenantId], references: [id])
+  tenantId  String
+  unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    String
+  dueDate   DateTime
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  property  Property @relation(fields: [propertyId], references: [id])
+  propertyId String
+  owner     User     @relation(fields: [ownerId], references: [id])
+  ownerId   String
+  category  String // IRS Schedule E line
+  amount    Int // cents
+  date      DateTime
+  description String?
+  receiptUrl String?
+  createdAt DateTime @default(now())
+}
+
+model MaintenanceRequest {
+  id         String   @id @default(cuid())
+  description String
+  status     String   @default("submitted")
+  priority   String   @default("normal")
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  reporterId String
+  propertyId String?
+  unitId     String?
+  attachments Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
